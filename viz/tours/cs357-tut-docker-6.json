@@ -1,5 +1,5 @@
 {
- "code": "\n# Dockerfile.agent\nFROM node:22-slim\n\n# git and ripgrep are what coding agents reach for constantly\nRUN apt-get update && apt-get install -y --no-install-recommends \\\n      git ripgrep ca-certificates curl \\\n    && rm -rf /var/lib/apt/lists/*\n\n# Install whichever agent CLI you are using. opencode is the course default:\n# it speaks to any OpenAI-compatible backend, so it talks to your host Ollama\n# with no account and no API key, and it is what the course image ships.\nRUN npm install -g opencode-ai\n\n# Oh My Pi, a second agent, so you can compare two on one task.\nRUN curl -fsSL https://omp.sh/install | PI_INSTALL_DIR=/usr/local/bin sh -s -- --binary\n\n# RUN npm install -g @anthropic-ai/claude-code\n\n# RUN npm install -g @google/gemini-cli\n\n# RUN npm install -g @openai/codex\n\n# (Aider is Python: pip install aider-chat)\n\n# Never run as root inside a container you are handing to an agent\nRUN useradd -m agent\nUSER agent\nWORKDIR /work\nCMD [\"bash\"]",
+ "code": "\n# Dockerfile.agent\nFROM node:22-slim\n\n# git and ripgrep are what coding agents reach for constantly\nRUN apt-get update && apt-get install -y --no-install-recommends \\\n      git ripgrep ca-certificates curl \\\n    && rm -rf /var/lib/apt/lists/*\n\n# Install whichever agent CLI you are using. opencode is the course default:\n# it speaks to any OpenAI-compatible backend, so it talks to your host Ollama\n# with no account and no API key, and it is what the course image ships.\nRUN npm install -g opencode-ai\n\n# Oh My Pi, a second agent, so you can compare two on one task.\nRUN curl -fsSL https://omp.sh/install | PI_INSTALL_DIR=/usr/local/bin sh -s -- --binary\n\n# RUN npm install -g @anthropic-ai/claude-code\n\n# RUN npm install -g @google/gemini-cli\n\n# RUN npm install -g @openai/codex\n\n# (Aider is Python: pip install aider-chat)\n\n# Never run as root inside a container you are handing to an agent.\n# The node image already has a user, node, with uid 1000, which is the uid\n# most Linux and WSL users have. Rename it to agent rather than adding a\n# second user at uid 1001, so the agent can write to the folder you mount\n# and the files it creates belong to you.\nRUN usermod --login agent --move-home --home /home/agent node \\\n    && groupmod --new-name agent node\nUSER agent\nWORKDIR /work\nCMD [\"bash\"]",
  "description": "A Dockerfile that installs coding-agent tools into an image and drops root, so the tool and its dependencies stay disposable.",
  "example": "cs357-tut-docker-6",
  "lang": "dockerfile",
@@ -32,9 +32,9 @@
    "lines": "18-24"
   },
   {
-   "description": "Create a non-root user `agent`, switch to it with `USER agent`, set `WORKDIR /work`, and default to `bash`. The comment says never run as root inside a container you hand to an agent.",
+   "description": "Rename the image's built-in `node` user to `agent`, switch to it with `USER agent`, set `WORKDIR /work`, and default to `bash`. The comment says never run as root inside a container you hand to an agent. The node image already has a user, `node`, with uid 1000, which is the uid most Linux and WSL users have. Renaming it to `agent` keeps that uid, so the agent can write to the folder you mount and the files it creates belong to you; a second user added with `useradd` would get uid 1001 instead.",
    "kind": "focus",
-   "lines": "26-30"
+   "lines": "26-35"
   }
  ],
  "title": "A Small Agent Image",

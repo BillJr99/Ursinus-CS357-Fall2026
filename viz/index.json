@@ -1,7 +1,7 @@
 {
  "course": "cs357",
  "site": "https://billjr99.github.io/Ursinus-CS357-Fall2026",
- "built": "2026-11-24 20:48",
+ "built": "2026-11-29 17:45",
  "examples": [
   {
    "id": "cs357-liascript-agentloop-1",
@@ -1883,8 +1883,7 @@
    "error": null,
    "steps": 0,
    "modes": [
-    "simulate",
-    "terminal"
+    "simulate"
    ]
   },
   {
@@ -4499,7 +4498,7 @@
    "viz": "env",
    "lang": "python",
    "page": "_pages/Tutorials/tut-ragfromzero.md",
-   "line": 52,
+   "line": 54,
    "page_url": "https://billjr99.github.io/Ursinus-CS357-Fall2026/Tutorials/tut-ragfromzero",
    "error": null,
    "steps": 19,

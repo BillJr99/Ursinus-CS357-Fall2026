@@ -1,22 +1,42 @@
 {
- "code": "docker run -it --rm \\\n  --add-host=host.docker.internal:host-gateway \\\n  -v \"$PWD:/workspace:rw\" \\\n  -v \"$HOME/agents/knowledgebase:/reference:ro\" \\\n  -v pi-config:/home/agent/.config \\\n  --cap-drop ALL --security-opt no-new-privileges \\\n  course-pi",
- "description": "Single command to build the pi image with tag course-pi from the Dockerfile in current directory.",
+ "code": "# Create the reference folder first, so Docker does not create it as root\nmkdir -p \"$HOME/agents/knowledgebase\"\n\ndocker run -it --rm \\\n  --add-host=host.docker.internal:host-gateway \\\n  -v \"$PWD:/workspace:rw\" \\\n  -v \"$HOME/agents/knowledgebase:/reference:ro\" \\\n  -v pi-config:/home/agent/.config \\\n  --cap-drop ALL --security-opt no-new-privileges \\\n  course-pi",
+ "description": "Run the pi image with one writable folder, one read-only reference folder, and a volume for pi's settings, and nothing else from the host.",
  "example": "cs357-tut-terminalfilesystem-6",
  "lang": "shell",
  "reviewed": false,
  "source": "draft: vibe",
  "steps": [
   {
-   "description": "Docker build command and context.",
+   "description": "Create the reference folder before mounting it. Docker would otherwise create the missing path as root, leaving a folder you cannot write to.",
    "kind": "reveal",
-   "lines": "1-7"
+   "lines": "1-2"
   },
   {
-   "description": "Command: docker build -t course-pi . builds image from current directory.",
+   "description": "Run interactively and remove the container on exit. `--add-host` makes `host.docker.internal` resolve on Linux, so pi can reach the model servers on your host.",
    "kind": "focus",
-   "lines": "1-2"
+   "lines": "4-5"
+  },
+  {
+   "description": "Mount the current directory at `/workspace` read-write. This is the one folder the agent can change, so launch it from a project directory and nothing above it.",
+   "kind": "focus",
+   "lines": "6"
+  },
+  {
+   "description": "Mount the knowledge base at `/reference` read-only. The agent can read it and cannot change it.",
+   "kind": "focus",
+   "lines": "7"
+  },
+  {
+   "description": "A named volume, `pi-config`, keeps pi's settings and logins between runs without mounting any part of your home directory.",
+   "kind": "focus",
+   "lines": "8"
+  },
+  {
+   "description": "Drop every Linux capability and forbid privilege escalation, then start the `course-pi` image. There is no `-e` for any API key, so the agent has no cloud credential to leak.",
+   "kind": "focus",
+   "lines": "9-10"
   }
  ],
- "title": "Docker Build Command",
+ "title": "Run pi With a Boundary You Chose",
  "version": 1
 }

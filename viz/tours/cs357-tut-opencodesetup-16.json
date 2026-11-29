@@ -1,5 +1,5 @@
 {
- "code": "# Dockerfile.agent\nFROM node:24-bookworm-slim\n\n# git so the agent can commit its own work; ripgrep because agents reach for it\n# constantly; ca-certificates so HTTPS works at all; curl for the omp installer.\nRUN apt-get update && apt-get install -y --no-install-recommends \\\n        git ripgrep ca-certificates curl \\\n    && rm -rf /var/lib/apt/lists/*\n\nRUN npm install -g opencode-ai\n\n# Oh My Pi, a second agent. Run it instead with: docker run ... course-agent omp\nRUN curl -fsSL https://omp.sh/install | PI_INSTALL_DIR=/usr/local/bin sh -s -- --binary\n\n# The model lives on the host, not in here. Code inside the container reaches it\n# across the container wall at this address.\nENV OLLAMA_HOST=http://host.docker.internal:11434\n\n# Never run an agent as root. If something does go wrong inside the container,\n# it goes wrong as an ordinary user.\nRUN useradd --create-home --shell /bin/bash agent\nUSER agent\n\nWORKDIR /workspace\nCMD [\"opencode\"]",
+ "code": "# Dockerfile.agent\nFROM node:24-bookworm-slim\n\n# git so the agent can commit its own work; ripgrep because agents reach for it\n# constantly; ca-certificates so HTTPS works at all; curl for the omp installer.\nRUN apt-get update && apt-get install -y --no-install-recommends \\\n        git ripgrep ca-certificates curl \\\n    && rm -rf /var/lib/apt/lists/*\n\nRUN npm install -g opencode-ai\n\n# Oh My Pi, a second agent. Run it instead with: docker run ... course-agent omp\nRUN curl -fsSL https://omp.sh/install | PI_INSTALL_DIR=/usr/local/bin sh -s -- --binary\n\n# The model lives on the host, not in here. Code inside the container reaches it\n# across the container wall at this address.\nENV OLLAMA_HOST=http://host.docker.internal:11434\n\n# Never run an agent as root. If something does go wrong inside the container,\n# it goes wrong as an ordinary user.\n# The node image already has a user, node, with uid 1000, which is the uid\n# most Linux and WSL users have. Rename it to agent rather than adding a\n# second user at uid 1001, so the agent can write to the folder you mount\n# and the files it creates belong to you.\nRUN usermod --login agent --move-home --home /home/agent --shell /bin/bash node \\\n    && groupmod --new-name agent node\nUSER agent\n\nWORKDIR /workspace\nCMD [\"opencode\"]",
  "description": "A minimal Dockerfile that installs the tools an agent needs, adds opencode and a second agent, points at the host model, and drops to an ordinary user.",
  "example": "cs357-tut-opencodesetup-16",
  "lang": "dockerfile",
@@ -27,9 +27,9 @@
    "lines": "15-17"
   },
   {
-   "description": "The container creates a non-root user `agent` and switches to it, so anything that goes wrong goes wrong as an ordinary user. `WORKDIR /workspace` sets the working directory, and `CMD [\"opencode\"]` is the default command.",
+   "description": "The container renames the image's built-in `node` user to `agent` and switches to it, so anything that goes wrong goes wrong as an ordinary user. The node image already has a user, `node`, with uid 1000, which is the uid most Linux and WSL users have. Renaming it to `agent` keeps that uid, so the agent can write to the folder you mount and the files it creates belong to you; a second user added with `useradd` would get uid 1001 instead. `WORKDIR /workspace` sets the working directory, and `CMD [\"opencode\"]` is the default command.",
    "kind": "focus",
-   "lines": "19-25"
+   "lines": "19-30"
   },
   {
    "answer": "~/.config/gh",

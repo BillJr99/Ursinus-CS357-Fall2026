@@ -1,5 +1,5 @@
 {
- "code": "docker run -it --rm \\\n  --read-only \\\n  --tmpfs /tmp:rw,size=256m \\\n  --tmpfs /home/agent/.cache:rw,size=512m \\\n  -v \"$HOME/agents/project:/work\" \\\n  -v \"$HOME/notes/vault:/reference:ro\" \\\n  course-agent",
+ "code": "docker run -it --rm \\\n  --read-only \\\n  --tmpfs /tmp:rw,size=256m \\\n  --tmpfs /home/agent:rw,exec,size=512m,uid=1000,gid=1000 \\\n  -v \"$HOME/agents/project:/work\" \\\n  -v \"$HOME/notes/vault:/reference:ro\" \\\n  course-agent",
  "description": "The run command that makes the container's own filesystem immutable and hands back scratch space with tmpfs mounts.",
  "example": "cs357-tut-docker-9",
  "lang": "shell",
@@ -12,7 +12,7 @@
    "lines": "1-2"
   },
   {
-   "description": "Two `--tmpfs` mounts give back the scratch space tools need: `/tmp` and the agent's `.cache` directory, both in memory and discarded on exit.",
+   "description": "Two `--tmpfs` mounts give back the scratch space tools need: `/tmp`, and the agent's home directory, where opencode keeps its settings and session history. Both are held in memory and discarded on exit.",
    "kind": "focus",
    "lines": "3-4"
   },

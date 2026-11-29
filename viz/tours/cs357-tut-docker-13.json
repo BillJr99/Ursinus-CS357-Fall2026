@@ -1,5 +1,5 @@
 {
- "code": "mkdir -p ~/agents/project ~/agents/reference\ngit -C ~/agents/project init\ndocker build -f Dockerfile.agent -t course-agent .",
+ "code": "mkdir -p ~/agents/project ~/notes/vault\ngit -C ~/agents/project init\ndocker build -f Dockerfile.agent -t course-agent .",
  "description": "The starter commands for the sixth exercise, which set up a writable workspace and a reference folder, then build the agent image.",
  "example": "cs357-tut-docker-13",
  "lang": "shell",

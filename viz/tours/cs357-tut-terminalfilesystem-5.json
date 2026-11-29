@@ -1,5 +1,5 @@
 {
- "code": "FROM node:20-slim\n\n# git is not optional: every coding agent assumes it, and pi uses it to show\n# you changes before it writes anything\nRUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \\\n    && rm -rf /var/lib/apt/lists/*\n\n# Run as a non-root user. If the agent ever does escape its mount, it should\n# land as nobody-in-particular rather than as root on your host's UID 0.\nRUN useradd --create-home --shell /bin/bash agent\nUSER agent\nENV HOME=/home/agent\n\n# The agent itself\nRUN npm install -g --prefix \"$HOME/.npm-global\" @mariozechner/pi-coding-agent\nENV PATH=\"$HOME/.npm-global/bin:$PATH\"\n\n# The provider plugin. This must run AFTER USER and HOME are set, or the\n# plugin installs into root's home and the agent user never sees it.\nRUN pi install npm:@billjr99/pi-openai-compat\n\nWORKDIR /workspace\nCMD [\"pi\"]",
+ "code": "FROM node:20-slim\n\n# git is not optional: every coding agent assumes it, and pi uses it to show\n# you changes before it writes anything\nRUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \\\n    && rm -rf /var/lib/apt/lists/*\n\n# Run as a non-root user. If the agent ever does escape its mount, it should\n# land as nobody-in-particular rather than as root on your host's UID 0.\n# The node image already has a user, node, with uid 1000, which is the uid\n# most Linux and WSL users have. Rename it to agent rather than adding a\n# second user at uid 1001, so the agent can write to the folder you mount\n# and the files it creates belong to you.\nRUN usermod --login agent --move-home --home /home/agent --shell /bin/bash node \\\n    && groupmod --new-name agent node\nUSER agent\nENV HOME=/home/agent\n\n# The agent itself. NPM_CONFIG_PREFIX points every global npm install at a\n# folder the agent owns, including the one pi runs for its plugin below.\nENV NPM_CONFIG_PREFIX=\"$HOME/.npm-global\"\nRUN npm install -g --prefix \"$HOME/.npm-global\" @mariozechner/pi-coding-agent\nENV PATH=\"$HOME/.npm-global/bin:$PATH\"\n\n# The provider plugin. This must run AFTER USER and HOME are set, or the\n# plugin installs into root's home and the agent user never sees it.\nRUN pi install npm:@billjr99/pi-openai-compat\n\nWORKDIR /workspace\nCMD [\"pi\"]",
  "description": "Node 20-based image with non-root user, git, pi-coding-agent, and pi-openai-compat plugin for Ollama/OpenWebUI endpoints.",
  "example": "cs357-tut-terminalfilesystem-5",
  "lang": "dockerfile",
@@ -9,7 +9,7 @@
   {
    "description": "Complete Dockerfile for pi agent.",
    "kind": "reveal",
-   "lines": "1-23"
+   "lines": "1-30"
   },
   {
    "description": "Base: node:20-slim for lightweight Node environment.",
@@ -22,24 +22,24 @@
    "lines": "3-6"
   },
   {
-   "description": "Security: create non-root agent user, switch USER, set HOME to prevent privilege escalation.",
+   "description": "Security: rename the image's built-in node user (uid 1000) to agent, switch USER, and set HOME. Keeping uid 1000 lets the agent write to the mounted folder, and the files it creates belong to you.",
    "kind": "focus",
-   "lines": "8-12"
+   "lines": "8-17"
   },
   {
-   "description": "Pi: npm install pi-coding-agent globally with prefix in agent's home, update PATH.",
+   "description": "Pi: set NPM_CONFIG_PREFIX so every global npm install lands in the agent's home, npm install pi-coding-agent there, and update PATH.",
    "kind": "focus",
-   "lines": "14-16"
+   "lines": "19-23"
   },
   {
    "description": "Plugin: pi install pi-openai-compat must run AFTER USER and HOME are set so plugin installs to agent's home.",
    "kind": "focus",
-   "lines": "18-21"
+   "lines": "25-27"
   },
   {
    "description": "Runtime: WORKDIR /workspace, CMD pi for interactive use.",
    "kind": "focus",
-   "lines": "22-23"
+   "lines": "29-30"
   }
  ],
  "title": "Dockerfile for pi with OpenAI Compat",

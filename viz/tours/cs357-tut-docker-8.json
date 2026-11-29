@@ -1,5 +1,5 @@
 {
- "code": "\n# Reasonable ONLY because of the flags around it\ndocker run -it --rm \\\n  -v \"$HOME/agents/project:/work\" \\\n  -v \"$HOME/notes/vault:/reference:ro\" \\\n  --network none \\\n  --cap-drop ALL \\\n  --security-opt no-new-privileges \\\n  --pids-limit 256 \\\n  --memory 4g \\\n  -e AGENT_API_KEY \\\n  course-agent claude --dangerously-skip-permissions",
+ "code": "\n# Reasonable ONLY because of the flags around it\ndocker run -it --rm \\\n  -v \"$HOME/agents/project:/work\" \\\n  -v \"$HOME/notes/vault:/reference:ro\" \\\n  --network none \\\n  --cap-drop ALL \\\n  --security-opt no-new-privileges \\\n  --pids-limit 256 \\\n  --memory 4g \\\n  -e AGENT_API_KEY \\\n  course-agent opencode --auto",
  "description": "The run command that disables the agent's permission prompts inside a container constrained by several isolation flags.",
  "example": "cs357-tut-docker-8",
  "lang": "shell",
@@ -27,7 +27,7 @@
    "lines": "9-11"
   },
   {
-   "description": "Run `claude --dangerously-skip-permissions`. The page says to read the command as a sentence: the agent may act without asking, and the worst it can do is damage one git-tracked folder.",
+   "description": "Run `opencode --auto`, opencode's switch for skipping the permission prompts. The page says to read the command as a sentence: the agent may act without asking, and the worst it can do is damage one git-tracked folder.",
    "kind": "focus",
    "lines": "12"
   }
