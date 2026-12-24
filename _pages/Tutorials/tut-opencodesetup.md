@@ -583,7 +583,7 @@ The simplest way to add one is the `plugin` array, which takes a package name or
 ```
 [Explain this example](https://billjr99.github.io/Ursinus-CS357-Fall2026/viz/?mode=explain#cs357-tut-opencodesetup-14) <!-- code-viz link -->
 
-That URL is a fork of `vitkuz573/opencode-auto-models` (link no longer available), which is MIT licensed.
+That URL is a fork of `vitkuz573/opencode-auto-models`, which is MIT licensed.
 
 Plugins you write yourself are files instead, discovered from disk the way skills are:
 
